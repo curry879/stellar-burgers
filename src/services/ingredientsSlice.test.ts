@@ -1,12 +1,6 @@
-import { ingredientsReducer, fetchIngredients } from './ingredientsSlice';
+import { ingredientsReducer, fetchIngredients, initialState } from './ingredientsSlice';
 
 import type { TIngredient } from '../utils/types';
-
-const initialState = {
-  ingredients: [],
-  isLoading: false,
-  error: null,
-};
 
 const mockIngredient: TIngredient = {
   _id: '1',

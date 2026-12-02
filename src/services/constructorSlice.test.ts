@@ -4,6 +4,7 @@ import {
   removeIngredient,
   moveIngredient,
   clearConstructor,
+  initialState,
 } from './constructorSlice';
 
 import type {
@@ -11,11 +12,6 @@ import type {
   TConstructorIngredient,
   TConstructorState,
 } from '../utils/types';
-
-const initialState: TConstructorState = {
-  bun: null,
-  ingredients: [],
-};
 
 const mockBun: TIngredient = {
   _id: '1',

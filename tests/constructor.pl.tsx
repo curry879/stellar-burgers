@@ -24,54 +24,83 @@ test.beforeEach(async ({ page }) => {
 
 test.describe('add ingredients to constructor works correctly', () => {
   test('ingredients are loaded', async ({ page }) => {
-    await expect(page.getByText(bunName, { exact: true })).toBeVisible();
-    await expect(page.getByText(ingredientName, { exact: true })).toBeVisible();
+    const ingredients = page.getByTestId('burger-ingredients');
+
+    await expect(ingredients.getByText(bunName, { exact: true })).toBeVisible();
+
+    await expect(ingredients.getByText(ingredientName, { exact: true })).toBeVisible();
   });
 
   test('bun is added to constructor', async ({ page }) => {
-    await expect(page.getByText('Выберите булки')).toHaveCount(2);
+    const ingredients = page.getByTestId('burger-ingredients');
+    const constructor = page.getByTestId('burger-constructor');
 
-    await page
+    await expect(constructor.getByText('Выберите булки')).toHaveCount(2);
+
+    await ingredients
       .locator('li')
       .filter({ hasText: bunName })
       .getByRole('button', { name: 'Добавить' })
       .click();
 
-    await expect(page.getByText(`${bunName} (верх)`)).toBeVisible();
-    await expect(page.getByText(`${bunName} (низ)`)).toBeVisible();
-    await expect(page.getByText('Выберите булки')).toHaveCount(0);
+    await expect(constructor.getByText(`${bunName} (верх)`)).toBeVisible();
+    await expect(constructor.getByText(`${bunName} (низ)`)).toBeVisible();
+    await expect(constructor.getByText('Выберите булки')).toHaveCount(0);
   });
 
   test('ingredient is added to constructor', async ({ page }) => {
-    await expect(page.getByText('Выберите начинку')).toBeVisible();
+    const ingredients = page.getByTestId('burger-ingredients');
+    const constructor = page.getByTestId('burger-constructor');
 
-    await page
+    await expect(constructor.getByText('Выберите начинку')).toBeVisible();
+
+    await ingredients
       .locator('li')
       .filter({ hasText: ingredientName })
       .getByRole('button', { name: 'Добавить' })
       .click();
 
-    await expect(page.getByText('Выберите начинку')).toHaveCount(0);
-    await expect(page.getByText(ingredientName, { exact: true })).toHaveCount(2);
+    await expect(constructor.getByText('Выберите начинку')).toHaveCount(0);
+
+    await expect(constructor.getByText(ingredientName, { exact: true })).toHaveCount(1);
+
+    await expect(constructor.getByText(ingredientName, { exact: true })).toBeVisible();
   });
 });
 
 test.describe('ingredient modal works correctly', () => {
   test('modal opens and displays selected ingredient', async ({ page }) => {
-    await page.getByText(bunName, { exact: true }).click();
+    const ingredients = page.getByTestId('burger-ingredients');
+
+    await ingredients.getByText(bunName, { exact: true }).click();
 
     const modal = page.locator('#modals');
 
     await expect(modal.getByText('Детали ингредиента')).toBeVisible();
     await expect(modal.getByText(bunName, { exact: true })).toBeVisible();
-    await expect(modal.getByText('Калории, ккал')).toBeVisible();
-    await expect(modal.getByText('Белки, г')).toBeVisible();
-    await expect(modal.getByText('Жиры, г')).toBeVisible();
-    await expect(modal.getByText('Углеводы, г')).toBeVisible();
+
+    const calories = modal.locator('li').filter({ hasText: 'Калории, ккал' });
+    const proteins = modal.locator('li').filter({ hasText: 'Белки, г' });
+    const fat = modal.locator('li').filter({ hasText: 'Жиры, г' });
+    const carbohydrates = modal.locator('li').filter({ hasText: 'Углеводы, г' });
+
+    await expect(calories.getByText('Калории, ккал')).toBeVisible();
+    await expect(calories.getByText('420', { exact: true })).toBeVisible();
+
+    await expect(proteins.getByText('Белки, г')).toBeVisible();
+    await expect(proteins.getByText('80', { exact: true })).toBeVisible();
+
+    await expect(fat.getByText('Жиры, г')).toBeVisible();
+    await expect(fat.getByText('24', { exact: true })).toBeVisible();
+
+    await expect(carbohydrates.getByText('Углеводы, г')).toBeVisible();
+    await expect(carbohydrates.getByText('53', { exact: true })).toBeVisible();
   });
 
   test('modal closes by close button', async ({ page }) => {
-    await page.getByText(bunName, { exact: true }).click();
+    const ingredients = page.getByTestId('burger-ingredients');
+
+    await ingredients.getByText(bunName, { exact: true }).click();
 
     const modal = page.locator('#modals');
 
@@ -84,13 +113,15 @@ test.describe('ingredient modal works correctly', () => {
   });
 
   test('modal closes by overlay click', async ({ page }) => {
-    await page.getByText(bunName, { exact: true }).click();
+    const ingredients = page.getByTestId('burger-ingredients');
+
+    await ingredients.getByText(bunName, { exact: true }).click();
 
     const modal = page.locator('#modals');
 
     await expect(modal.getByText('Детали ингредиента')).toBeVisible();
 
-    await modal.locator('[class*="overlay"]').click({
+    await modal.getByTestId('modal-overlay').click({
       position: { x: 10, y: 10 },
     });
 
@@ -115,26 +146,34 @@ test.describe('order creation works correctly', () => {
 
     await page.reload();
 
-    await expect(page.getByText('Тестовый пользователь', { exact: true })).toBeVisible();
+    const header = page.locator('header');
+    const ingredients = page.getByTestId('burger-ingredients');
+    const constructor = page.getByTestId('burger-constructor');
 
-    await page
+    await expect(
+      header.getByText('Тестовый пользователь', { exact: true })
+    ).toBeVisible();
+
+    await ingredients
       .locator('li')
       .filter({ hasText: bunName })
       .getByRole('button', { name: 'Добавить' })
       .click();
 
-    await page
+    await ingredients
       .locator('li')
       .filter({ hasText: ingredientName })
       .getByRole('button', { name: 'Добавить' })
       .click();
 
-    await expect(page.getByText(`${bunName} (верх)`)).toBeVisible();
-    await expect(page.getByText(`${bunName} (низ)`)).toBeVisible();
+    await expect(constructor.getByText(`${bunName} (верх)`)).toBeVisible();
+    await expect(constructor.getByText(`${bunName} (низ)`)).toBeVisible();
 
-    await expect(page.getByText(ingredientName, { exact: true })).toHaveCount(2);
+    await expect(constructor.getByText(ingredientName, { exact: true })).toHaveCount(1);
 
-    await page.getByRole('button', { name: 'Оформить заказ' }).click();
+    await expect(constructor.getByText(ingredientName, { exact: true })).toBeVisible();
+
+    await constructor.getByRole('button', { name: 'Оформить заказ' }).click();
 
     const modal = page.locator('#modals');
 
@@ -142,11 +181,15 @@ test.describe('order creation works correctly', () => {
 
     await expect(modal.getByText('идентификатор заказа')).toBeVisible();
 
-    await expect(page.getByText('Выберите булки')).toHaveCount(2);
+    await expect(constructor.getByText('Выберите булки')).toHaveCount(2);
 
-    await expect(page.getByText('Выберите начинку')).toBeVisible();
+    await expect(constructor.getByText('Выберите начинку')).toBeVisible();
 
-    await expect(page.getByText(ingredientName, { exact: true })).toHaveCount(1);
+    await expect(constructor.getByText(`${bunName} (верх)`)).toHaveCount(0);
+
+    await expect(constructor.getByText(`${bunName} (низ)`)).toHaveCount(0);
+
+    await expect(constructor.getByText(ingredientName, { exact: true })).toHaveCount(0);
 
     await modal.getByRole('button', { name: 'Закрыть' }).click();
 
